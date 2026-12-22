@@ -36,6 +36,13 @@ class IsolationTest < ActiveSupport::TestCase
     assert_equal 0, Investigation.count
   end
 
+  test "scopes work on a pooled connection that arrives with row_security off" do
+    ApplicationRecord.connection.execute("SET row_security = off")
+    TenantScope.only(@ours) { assert_equal [ @ours.id ], TelemetryEvent.distinct.pluck(:tenant_id) }
+  ensure
+    ApplicationRecord.connection.execute("RESET row_security")
+  end
+
   test "agent tools can't reach another tenant's assets" do
     toolbox = soc { Agent::Toolbox.new(@our_case.signal) }
     their_host = soc { @their_case.signal.host.hostname }

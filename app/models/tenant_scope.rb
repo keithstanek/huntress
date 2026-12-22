@@ -35,11 +35,14 @@ module TenantScope
     end
   end
 
+  # Also turns row_security on. Loading structure.sql turns it off, a connection
+  # pooler can pass that session on to the app, and scoped queries would raise.
   def write(scope, tenant_id)
     connection = ApplicationRecord.connection
     connection.execute(
       "SELECT set_config('app.scope', #{connection.quote(scope)}, true), " \
-      "set_config('app.tenant_id', #{connection.quote(tenant_id)}, true)"
+      "set_config('app.tenant_id', #{connection.quote(tenant_id)}, true), " \
+      "set_config('row_security', 'on', true)"
     )
     connection.clear_query_cache
   end
