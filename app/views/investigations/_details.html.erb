@@ -1,0 +1,31 @@
+<section aria-labelledby="details" class="panel p-4">
+  <h2 id="details">Case details</h2>
+  <dl class="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 [&>dt]:text-muted">
+    <dt>Source</dt><dd><%= ApplicationHelper::SOURCE_LABELS[@signal.source] %></dd>
+    <dt>Rule</dt><dd class="font-mono text-xs leading-5 wrap-anywhere"><%= @signal.rule %></dd>
+    <% if @signal.host %>
+      <dt>Host</dt><dd><%= @signal.host.role %>, <%= @signal.host.os %></dd>
+      <dt>Host status</dt><dd class="<%= "text-high" if @signal.host.status == "isolated" %>"><%= @signal.host.status.capitalize %></dd>
+    <% else %>
+      <dt>User</dt><dd><%= @signal.identity.display_name %>, <%= @signal.identity.title %></dd>
+      <dt>Account</dt><dd class="<%= "text-high" if @signal.identity.status == "disabled" %>"><%= @signal.identity.status.capitalize %></dd>
+    <% end %>
+    <% if @investigation.techniques.any? %>
+      <dt>ATT&amp;CK</dt><dd class="space-y-1"><% @investigation.techniques.each do |id| %><div><%= technique_link(id) %></div><% end %></dd>
+    <% end %>
+    <dt>Engine</dt><dd class="wrap-anywhere"><%= engine_label(@investigation.provider) %><% if @investigation.model %> <span class="font-mono text-xs text-muted"><%= @investigation.model %></span><% end %></dd>
+    <% if @investigation.completed_at %>
+      <dt>Time to verdict</dt><dd class="tabular-nums"><%= precise_duration(@investigation.completed_at - @signal.detected_at) %></dd>
+    <% end %>
+    <% if @investigation.provider == "claude" %>
+      <dt>Tokens</dt><dd class="tabular-nums"><%= number_with_delimiter(@investigation.input_tokens) %> in, <%= number_with_delimiter(@investigation.output_tokens) %> out</dd>
+      <dt>Cost</dt><dd class="tabular-nums"><%= number_to_currency(@investigation.cost_usd, precision: 3) %></dd>
+    <% end %>
+    <% if @investigation.resolution_reason %>
+      <dt>Resolution</dt><dd><%= Investigation::RESOLUTION_REASONS[@investigation.resolution_reason] %></dd>
+    <% end %>
+  </dl>
+  <% if analyst? && (@investigation.closed? || @investigation.resolved?) %>
+    <%= button_to "Reopen case", reopen_investigation_path(@investigation), method: :patch, class: "btn mt-4" %>
+  <% end %>
+</section>

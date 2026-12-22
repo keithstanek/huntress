@@ -1,0 +1,25 @@
+<section aria-labelledby="actions" class="panel p-4">
+  <h2 id="actions">Response actions</h2>
+  <ul class="mt-2 divide-y divide-line">
+    <% @investigation.response_actions.each do |action| %>
+      <li class="py-3 last:pb-0">
+        <p class="font-medium"><%= action.label %></p>
+        <p class="font-mono text-xs text-muted wrap-anywhere"><%= action.target %></p>
+        <% if action.proposed? %>
+          <p class="mt-1 wrap-anywhere"><%= action.rationale %></p>
+          <% if analyst? %>
+            <div class="mt-2 flex gap-2">
+              <%= render "action_dialog", action:, decision: "approved", button: "Approve", reasons: ResponseAction::APPROVAL_REASONS, style: "btn btn-primary" %>
+              <%= render "action_dialog", action:, decision: "rejected", button: "Reject", reasons: ResponseAction::REJECTION_REASONS, style: "btn" %>
+            </div>
+          <% else %>
+            <p class="mt-1 text-muted">Waiting for an analyst.</p>
+          <% end %>
+        <% else %>
+          <% reasons = action.status == "approved" ? ResponseAction::APPROVAL_REASONS : ResponseAction::REJECTION_REASONS %>
+          <p class="mt-1"><span class="<%= "text-good" if action.status == "approved" %>"><%= action.status == "approved" ? "Approved (simulated)" : "Rejected" %></span>: <%= reasons[action.decision_reason] %></p>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

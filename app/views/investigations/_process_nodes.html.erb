@@ -1,0 +1,16 @@
+<ul class="space-y-3">
+  <% nodes.each do |node| %>
+    <% process = node.event.payload %>
+    <li>
+      <div class="flex flex-wrap items-baseline gap-x-3">
+        <%= link_to process["name"], telemetry_event_path(node.event), data: { turbo_frame: "event" }, class: "link font-mono" %>
+        <span class="text-xs text-muted">started by <span class="font-mono"><%= process["parent"] %></span> as <%= process["user"] %></span>
+        <span class="text-xs <%= process["signed"] ? "text-muted" : "text-high" %>"><%= process["signed"] ? "Signed by #{process["signer"]}" : "Unsigned" %></span>
+      </div>
+      <p class="untrusted mt-1"><%= process["command_line"] %></p>
+      <% if node.children.any? %>
+        <div class="mt-3 ml-2 border-l border-line pl-4"><%= render "investigations/process_nodes", nodes: node.children %></div>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

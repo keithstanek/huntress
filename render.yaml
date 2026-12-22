@@ -1,0 +1,25 @@
+# Render blueprint: one web service that also runs Sidekiq, plus Redis-compatible
+# Key Value. Postgres lives on Neon, because Render's free database expires after
+# 30 days. See "Deploy" in README.md for the database setup.
+services:
+  - type: keyvalue
+    name: casebook-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+
+  - type: web
+    name: casebook
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Render asks for this when you create the blueprint
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: casebook-redis, property: connectionString }
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: EMBED_SIDEKIQ
+        value: "true"

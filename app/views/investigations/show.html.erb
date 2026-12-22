@@ -1,0 +1,39 @@
+<% content_for :title, @signal.title %>
+<%= turbo_stream_from @investigation %>
+
+<header class="mb-5">
+  <%= link_to "Signal queue", root_path, class: "link" %>
+  <h1 class="mt-1"><%= @signal.title %></h1>
+  <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
+    <%= severity_tag(@signal.severity) %>
+    <span class="font-medium"><%= @investigation.tenant.name %></span>
+    <span class="font-mono text-xs wrap-anywhere"><%= @signal.asset_name %></span>
+    <span><%= status_tag(@investigation) %></span>
+    <span class="text-muted">Detected <%= ago(@signal.detected_at) %> ago</span>
+  </div>
+</header>
+
+<div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[17rem_minmax(0,1fr)_21rem]">
+  <div class="space-y-5 2xl:col-start-2 2xl:row-start-1">
+    <%= render "verdict" %>
+    <% if @claims.any? %><%= render "claims" %><% end %>
+    <% if @events.any? %>
+      <% forest = process_forest(@events) %>
+      <% if forest.any? %>
+        <section aria-labelledby="processes" class="panel p-4">
+          <h2 id="processes" class="mb-3">Process tree</h2>
+          <%= render "process_nodes", nodes: forest %>
+        </section>
+      <% end %>
+      <%= render "events" %>
+    <% end %>
+  </div>
+
+  <aside class="space-y-5 lg:row-span-2 2xl:col-start-3 2xl:row-span-1 2xl:row-start-1" aria-label="Decisions and details">
+    <% if @investigation.needs_review? %><%= render "review" %><% end %>
+    <% if @investigation.response_actions.any? %><%= render "actions" %><% end %>
+    <%= render "details" %>
+  </aside>
+
+  <%= render "steps" %>
+</div>

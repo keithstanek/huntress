@@ -1,0 +1,19 @@
+<% id = "#{decision}_#{action.id}" %>
+<div data-controller="dialog">
+  <button type="button" class="<%= style %>" data-action="dialog#open"><%= button %></button>
+  <dialog class="modal" aria-labelledby="<%= id %>_title" data-dialog-target="dialog" data-action="click->dialog#backdrop turbo:before-morph-attribute->dialog#keepOpen">
+    <h2 id="<%= id %>_title" class="text-base"><%= button %>: <%= action.label.downcase %></h2>
+    <p class="mt-1 font-mono text-xs wrap-anywhere"><%= action.target %></p>
+    <p class="mt-3"><%= decision == "approved" ? action.impact : "Nothing changes on the customer's systems. The case stays open." %></p>
+    <p class="mt-3 text-muted wrap-anywhere">Agent's rationale: <%= action.rationale %></p>
+    <%= form_with url: response_action_path(action), method: :patch, class: "mt-4 grid gap-1" do %>
+      <%= hidden_field_tag :decision, decision, id: nil %>
+      <label for="<%= id %>_reason">Reason</label>
+      <%= select_tag :reason, options_for_select(reasons.invert.to_a), id: "#{id}_reason", class: "field" %>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" class="btn" data-action="dialog#close">Cancel</button>
+        <button class="btn btn-primary"><%= button %></button>
+      </div>
+    <% end %>
+  </dialog>
+</div>

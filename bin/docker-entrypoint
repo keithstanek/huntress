@@ -1,0 +1,9 @@
+#!/bin/bash -e
+
+# Before the web server starts: build the schema, refuse a role that would
+# bypass tenant isolation, and fill an empty database with demo data.
+if [ "$2" == "server" ]; then
+  ./bin/rails db:migrate casebook:check_isolation db:seed
+fi
+
+exec "${@}"

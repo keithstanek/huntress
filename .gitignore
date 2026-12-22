@@ -1,0 +1,13 @@
+/.toolchain/
+/.bundle/
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/config/*.key
+.env*
+.neon
+node_modules/

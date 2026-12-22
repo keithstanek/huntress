@@ -1,0 +1,23 @@
+<section aria-labelledby="timeline" class="panel p-4">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+    <h2 id="timeline">Everything the agent read</h2>
+    <p class="text-xs text-muted">A dashed edge marks text an attacker could have written.</p>
+  </div>
+  <table class="mt-2 w-full text-left">
+    <thead class="sr-only"><tr><th>Time (UTC)</th><th>Event</th><th>Used in finding</th></tr></thead>
+    <tbody class="divide-y divide-line">
+      <% @events.each do |event| %>
+        <tr class="align-top">
+          <td class="w-32 py-2 pr-3 font-mono text-xs whitespace-nowrap text-muted"><%= event.occurred_at.utc.strftime("%b %-d %H:%M:%S") %></td>
+          <td class="py-2 pr-3">
+            <%= link_to event.kind.humanize, telemetry_event_path(event), data: { turbo_frame: "event" }, class: "link text-xs" %>
+            <p class="untrusted mt-0.5"><%= event.headline %></p>
+          </td>
+          <td class="w-24 py-2 text-right text-xs whitespace-nowrap">
+            <% if @claim_numbers[event.id].any? %>Finding <%= @claim_numbers[event.id].join(", ") %><% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

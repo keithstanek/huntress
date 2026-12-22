@@ -1,0 +1,19 @@
+<section aria-labelledby="findings" class="panel p-4">
+  <h2 id="findings">Findings and evidence</h2>
+  <ol class="mt-2 divide-y divide-line">
+    <% @claims.each do |claim| %>
+      <li class="grid grid-cols-[1.5rem_minmax(0,1fr)] py-3">
+        <span class="text-muted tabular-nums"><%= claim.position %></span>
+        <div>
+          <p class="wrap-anywhere"><%= claim.statement %></p>
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+            <% claim.telemetry_events.each do |event| %>
+              <%= link_to event.ref, telemetry_event_path(event), data: { turbo_frame: "event" }, class: "rounded border border-line bg-raised px-1.5 py-0.5 font-mono text-action hover:border-action", "aria-label": "Open evidence #{event.ref}" %>
+            <% end %>
+            <% if claim.technique %><%= technique_link(claim.technique) %><% end %>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+</section>

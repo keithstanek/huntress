@@ -1,0 +1,19 @@
+<% signal = investigation.signal %>
+<tr id="<%= dom_id(investigation, :row) %>" class="relative border-b border-line last:border-0 hover:bg-raised focus-within:bg-raised [&>td]:px-3 [&>td]:py-2 [&>td]:align-top">
+  <td class="whitespace-nowrap"><%= severity_tag(signal.severity) %></td>
+  <td class="min-w-64">
+    <%= link_to signal.title, investigation_path(investigation), data: { queue_target: "link" }, class: "font-medium after:absolute after:inset-0" %>
+    <span class="block font-mono text-xs text-muted wrap-anywhere"><%= signal.asset_name %></span>
+  </td>
+  <td class="whitespace-nowrap"><%= investigation.tenant.name %></td>
+  <td class="whitespace-nowrap max-lg:hidden"><%= ApplicationHelper::SOURCE_LABELS[signal.source] %></td>
+  <td class="whitespace-nowrap">
+    <%= status_tag(investigation) %>
+    <% if investigation.escalation_reason == "injection" && investigation.needs_review? %>
+      <span class="block text-xs text-high">Targets the agent</span>
+    <% end %>
+  </td>
+  <td class="whitespace-nowrap"><%= verdict_tag(investigation.effective_verdict) %></td>
+  <td class="text-right tabular-nums max-sm:hidden"><%= investigation.confidence ? "#{investigation.confidence}%" : "" %></td>
+  <td class="text-right whitespace-nowrap tabular-nums"><%= ago(signal.detected_at) %></td>
+</tr>

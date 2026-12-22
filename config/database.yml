@@ -1,0 +1,18 @@
+# The app role must NOT be a superuser: Postgres superusers bypass row-level
+# security, which is the second tenant-isolation barrier. See TenantScope.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("DB_POOL") { 12 } %>
+
+development:
+  <<: *default
+  database: casebook_development
+
+test:
+  <<: *default
+  database: casebook_test
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

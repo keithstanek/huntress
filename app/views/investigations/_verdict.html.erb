@@ -1,0 +1,23 @@
+<section aria-labelledby="verdict" class="panel p-4" aria-live="polite">
+  <% if @investigation.active? %>
+    <h2 id="verdict" class="text-lg"><%= @investigation.queued? ? "Waiting for the agent" : "The agent is investigating" %></h2>
+    <p class="mt-1 text-muted">This page updates as each step finishes.</p>
+  <% elsif @investigation.verdict %>
+    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <h2 id="verdict" class="text-lg"><%= verdict_tag(@investigation.effective_verdict) %></h2>
+      <% if @investigation.overridden? %>
+        <p class="text-muted">An analyst changed this from <%= @investigation.verdict %></p>
+      <% else %>
+        <p class="text-muted"><span class="tabular-nums"><%= @investigation.confidence %>%</span> confidence</p>
+      <% end %>
+    </div>
+    <p class="mt-2 max-w-[75ch] text-base wrap-anywhere"><%= @investigation.summary %></p>
+    <% if @investigation.open_questions.any? %>
+      <h3 class="mt-4 font-medium">Still unknown</h3>
+      <ul class="mt-1 list-disc pl-5"><% @investigation.open_questions.each do |question| %><li><%= question %></li><% end %></ul>
+    <% end %>
+  <% else %>
+    <h2 id="verdict" class="text-lg">No verdict</h2>
+    <p class="mt-1 text-muted">The agent couldn't finish this case, so it needs a person.</p>
+  <% end %>
+</section>

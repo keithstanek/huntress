@@ -1,0 +1,66 @@
+<% content_for :title, "Queue" %>
+<%= turbo_stream_from "queue" %>
+
+<div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+  <h1>Signal queue</h1>
+  <% if (median = @queue.median_seconds_to_verdict) %>
+    <p class="text-muted">Median time from signal to verdict: <span class="text-ink tabular-nums"><%= precise_duration(median) %></span></p>
+  <% end %>
+</div>
+
+<div class="panel" data-controller="queue" data-action="keydown@document->queue#move">
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-3">
+    <nav class="flex gap-5 overflow-x-auto" aria-label="Case status">
+      <% SignalQueue::VIEWS.each do |key, view| %>
+        <% current = @queue.view == key %>
+        <%= link_to root_path(@queue.filters.merge("view" => key)), "aria-current": ("true" if current),
+              class: "border-b-2 py-2.5 whitespace-nowrap #{current ? "border-action" : "border-transparent text-muted hover:text-ink"}" do %>
+          <%= view[:label] %> <span class="text-muted tabular-nums"><%= @queue.count(key) %></span>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <%= form_with url: root_path, method: :get, data: { controller: "autosubmit", action: "change->autosubmit#submit" }, class: "flex flex-wrap items-center gap-2 py-2" do %>
+      <%= hidden_field_tag :view, @queue.view, id: nil %>
+      <%= select_tag :tenant, options_for_select(@tenants.pluck(:name, :id), @queue.filters["tenant"]), include_blank: "All customers", class: "field", "aria-label": "Customer" %>
+      <%= select_tag :severity, options_for_select(SecuritySignal::SEVERITIES.map { |s| [ s.capitalize, s ] }, @queue.filters["severity"]), include_blank: "Any severity", class: "field", "aria-label": "Severity" %>
+      <%= select_tag :source, options_for_select(ApplicationHelper::SOURCE_LABELS.invert.to_a, @queue.filters["source"]), include_blank: "Any source", class: "field", "aria-label": "Source" %>
+      <%= select_tag :verdict, options_for_select(Investigation::VERDICTS.map { |v| [ v.capitalize, v ] }, @queue.filters["verdict"]), include_blank: "Any verdict", class: "field", "aria-label": "Verdict" %>
+      <% if @queue.filtered? %><%= link_to "Clear", root_path(view: @queue.view), class: "link" %><% end %>
+    <% end %>
+  </div>
+
+  <% if @queue.investigations.any? %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead class="text-muted">
+          <tr class="border-b border-line [&>th]:px-3 [&>th]:py-2 [&>th]:font-normal">
+            <th scope="col">Severity</th>
+            <th scope="col">Signal</th>
+            <th scope="col">Customer</th>
+            <th scope="col" class="max-lg:hidden">Source</th>
+            <th scope="col">Status</th>
+            <th scope="col">Verdict</th>
+            <th scope="col" class="text-right max-sm:hidden">Confidence</th>
+            <th scope="col" class="text-right">Age</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= render partial: "signals/row", collection: @queue.investigations, as: :investigation %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="px-3 py-12 text-center text-muted">
+      <% if @queue.filtered? %>
+        <p>No cases match these filters.</p>
+      <% elsif @queue.view == "open" %>
+        <p>Nothing is waiting for review.</p>
+      <% else %>
+        <p>No cases here yet.</p>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<p class="mt-3 text-muted max-sm:hidden"><kbd class="font-mono">j</kbd> and <kbd class="font-mono">k</kbd> move between cases, <kbd class="font-mono">Enter</kbd> opens one.</p>

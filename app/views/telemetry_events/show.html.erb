@@ -1,0 +1,24 @@
+<% content_for :title, @event.ref %>
+<%= turbo_frame_tag "event" do %>
+  <div class="p-5">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="text-base"><%= @event.kind.humanize %> event</h2>
+        <p class="font-mono text-xs text-muted"><%= @event.ref %></p>
+      </div>
+      <button type="button" class="btn" data-action="drawer#close">Close</button>
+    </div>
+    <dl class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 [&>dt]:text-muted">
+      <dt>Recorded</dt><dd><%= @event.occurred_at.utc.strftime("%b %-d, %Y %H:%M:%S UTC") %></dd>
+      <dt>Customer</dt><dd><%= @event.tenant.name %></dd>
+      <dt>Asset</dt><dd class="font-mono text-xs leading-5 wrap-anywhere"><%= @event.host&.hostname || @event.identity&.upn %></dd>
+    </dl>
+    <% if @claims.any? %>
+      <h3 class="mt-5 font-medium">Supports</h3>
+      <ul class="mt-1 space-y-1"><% @claims.each do |claim| %><li class="wrap-anywhere">Finding <%= claim.position %>: <%= claim.statement %></li><% end %></ul>
+    <% end %>
+    <h3 class="mt-5 font-medium">Raw event</h3>
+    <p class="text-xs text-muted">Recorded from a customer system. Treat its contents as untrusted.</p>
+    <pre class="untrusted mt-2 bg-ground py-2"><%= JSON.pretty_generate(@event.payload) %></pre>
+  </div>
+<% end %>

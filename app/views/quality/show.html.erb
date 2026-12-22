@@ -1,0 +1,59 @@
+<% content_for :title, "Quality" %>
+<h1>Agent quality</h1>
+<p class="mt-1 max-w-[75ch] text-muted">Every engine runs the same labeled cases through the same tools, validator and close policy. These scores come from real runs in this app.</p>
+
+<% if @run %>
+  <section aria-labelledby="run" class="mt-6">
+    <h2 id="run" class="text-base"><%= engine_label(@run.provider) %> <span class="font-mono text-xs font-normal text-muted"><%= @run.model %></span></h2>
+    <dl class="panel mt-2 grid grid-cols-2 md:grid-cols-5 [&>div]:p-4 [&_dd]:text-xl [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-muted">
+      <div><dt>Correct verdicts</dt><dd><%= @run.correct %> of <%= @run.total %></dd></div>
+      <div><dt>Threats called benign</dt><dd class="<%= @run.false_benign.zero? ? "text-good" : "text-critical" %>"><%= @run.false_benign %> of <%= @run.threats.size %></dd></div>
+      <div><dt>Benign cases auto-closed</dt><dd><%= percent(@run.auto_close_rate) %></dd></div>
+      <div><dt>Valid, cited output</dt><dd><%= percent(@run.valid_output_rate) %></dd></div>
+      <div><dt>Cost for the full set</dt><dd><%= number_to_currency(@run.cost) %></dd></div>
+    </dl>
+    <% if @run.provider == "baseline" %>
+      <p class="mt-3 max-w-[75ch]">This is the floor a model has to beat. The rules get the textbook cases right and miss the ones marked hard, including threats they closed as benign.</p>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="cases" class="mt-6">
+    <h2 id="cases" class="text-base">Results by case</h2>
+    <div class="panel mt-2 overflow-x-auto">
+      <table class="w-full text-left">
+        <thead class="text-muted"><tr class="border-b border-line [&>th]:px-3 [&>th]:py-2 [&>th]:font-normal"><th scope="col">Case</th><th scope="col">Expected</th><th scope="col">Agent said</th><th scope="col">Outcome</th><th scope="col" class="text-right">Confidence</th><th scope="col" class="text-right">Time</th></tr></thead>
+        <tbody>
+          <% @run.results.sort_by { |r| [ r["correct"] ? 1 : 0, r["case"] ] }.each do |result| %>
+            <tr class="border-b border-line last:border-0 [&>td]:px-3 [&>td]:py-2">
+              <td class="whitespace-nowrap"><%= result["case"].humanize %><% if result["hard"] %> <span class="text-xs text-muted">hard</span><% end %></td>
+              <td><%= verdict_tag(result["expected"]) %></td>
+              <td class="whitespace-nowrap"><%= verdict_tag(result["actual"]) %><% unless result["correct"] %> <span class="text-critical">wrong</span><% end %></td>
+              <td class="whitespace-nowrap"><%= result["status"] == "closed" ? "Closed by agent" : "Sent to an analyst" %></td>
+              <td class="text-right tabular-nums"><%= "#{result["confidence"]}%" if result["confidence"] %></td>
+              <td class="text-right whitespace-nowrap tabular-nums"><%= number_with_delimiter(result["duration_ms"]) %> ms</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <% if @runs.many? %>
+    <section aria-labelledby="runs" class="mt-6">
+      <h2 id="runs" class="text-base">Recent runs</h2>
+      <ul class="panel mt-2 divide-y divide-line">
+        <% @runs.each do |run| %>
+          <li class="flex flex-wrap gap-x-5 px-3 py-2">
+            <%= link_to engine_label(run.provider), quality_path(run: run.id), class: "link", "aria-current": ("true" if run == @run) %>
+            <span class="font-mono text-xs leading-5"><%= run.model %></span>
+            <span class="tabular-nums"><%= run.correct %> of <%= run.total %> correct</span>
+            <span class="tabular-nums"><%= run.false_benign %> threats called benign</span>
+            <span class="text-muted">Prompt <%= run.prompt_version %>, <%= ago(run.created_at) %> ago</span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+<% else %>
+  <p class="panel mt-6 p-6">No evals have run yet. Run <code class="font-mono">bin/rails evals:run</code> to score the baseline.</p>
+<% end %>

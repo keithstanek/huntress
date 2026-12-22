@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= [ content_for(:title), "Casebook" ].compact_blank.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="A demo SOC console where an AI agent investigates security signals, shows its evidence and hands decisions to analysts.">
+    <meta name="robots" content="noindex">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="flex min-h-dvh flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-3">Skip to content</a>
+    <header class="border-b border-line bg-panel">
+      <div class="mx-auto flex max-w-[100rem] flex-wrap items-center gap-x-6 px-4 lg:px-6">
+        <%= link_to "Casebook", root_path, class: "py-3 text-base font-semibold" %>
+        <nav class="flex gap-5" aria-label="Main">
+          <%= nav_link "Queue", root_path %>
+          <%= nav_link "Quality", quality_path %>
+          <%= nav_link "Audit log", audit_logs_path %>
+        </nav>
+        <div class="ml-auto flex items-center gap-3 py-2">
+          <%= form_with url: role_path, method: :patch, data: { controller: "autosubmit" }, class: "flex items-center gap-2" do %>
+            <label for="role" class="text-muted">Role</label>
+            <%= select_tag :role, options_for_select([ [ "Analyst", "analyst" ], [ "Viewer (read-only)", "viewer" ] ], session[:role]), class: "field", data: { action: "autosubmit#submit" } %>
+          <% end %>
+          <% if analyst? %>
+            <%= button_to "Simulate a signal", signals_path, class: "btn btn-primary" %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto w-full max-w-[100rem] grow px-4 py-5 lg:px-6">
+      <% if notice %><p role="status" class="panel mb-4 px-3 py-2"><%= notice %></p><% end %>
+      <% if alert %><p role="alert" class="panel mb-4 border-high px-3 py-2"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+
+    <footer class="border-t border-line text-muted">
+      <div class="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-6">
+        <p>Portfolio demo. All customers, people and telemetry are fictional, and response actions are simulated.</p>
+        <% if analyst? %>
+          <%= button_to "Reset demo data", demo_reset_path, class: "link cursor-pointer" %>
+        <% end %>
+      </div>
+    </footer>
+
+    <dialog id="drawer" class="drawer" aria-label="Evidence" data-turbo-permanent data-controller="drawer"
+            data-action="turbo:frame-load->drawer#open click->drawer#backdrop turbo:visit@document->drawer#leave">
+      <%= turbo_frame_tag "event" %>
+    </dialog>
+  </body>
+</html>

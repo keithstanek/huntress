@@ -1,0 +1,12 @@
+# Redis everywhere outside tests: Sidekiq may run in its own process, and its
+# broadcasts have to reach browsers connected to the web process.
+development: &redis
+  adapter: redis
+  url: <%= ENV.fetch("REDIS_URL", "redis://localhost:6379/0") %>
+  channel_prefix: casebook
+
+test:
+  adapter: test
+
+production:
+  <<: *redis

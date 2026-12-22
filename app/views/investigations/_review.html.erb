@@ -1,0 +1,19 @@
+<section aria-labelledby="review" class="panel border-high p-4">
+  <h2 id="review">Needs your review</h2>
+  <p class="mt-1"><%= Investigation::ESCALATION_REASONS[@investigation.escalation_reason] %>.</p>
+  <% if @investigation.escalation_detail %><p class="mt-1 text-muted wrap-anywhere"><%= @investigation.escalation_detail %></p><% end %>
+
+  <% if analyst? %>
+    <%= form_with url: resolve_investigation_path(@investigation), method: :patch, class: "mt-4 grid gap-3 border-t border-line pt-4" do %>
+      <div class="grid gap-1">
+        <label for="final_verdict">Final verdict</label>
+        <%= select_tag :final_verdict, options_for_select(Investigation::VERDICTS.map { |v| [ v.capitalize, v ] }, @investigation.verdict), class: "field" %>
+      </div>
+      <div class="grid gap-1">
+        <label for="reason">Reason</label>
+        <%= select_tag :reason, options_for_select(Investigation::RESOLUTION_REASONS.invert.to_a), class: "field" %>
+      </div>
+      <button class="btn">Resolve case</button>
+    <% end %>
+  <% end %>
+</section>
