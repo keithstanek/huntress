@@ -21,7 +21,7 @@ gem "redis", ">= 4.0.1"
 # Background jobs [https://sidekiq.org]
 gem "sidekiq", "~> 8.1"
 # Claude API client for the live investigation agent
-gem "anthropic", "~> 2.24", require: false
+gem "anthropic", "~> 2.25", require: false
 
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
